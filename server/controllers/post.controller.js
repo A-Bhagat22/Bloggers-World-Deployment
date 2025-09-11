@@ -34,9 +34,19 @@ export const create = async (req, res, next) => {
 
 export const getposts = async (req, res, next) => {
     try {
+        console.log('Query parameters:', req.query); // Log all query parameters
+        console.log('PostId from query:', req.query.postId); // Log specifically the postId
+        
         const startIndex = parseInt(req.query.startIndex) || 0;
         const limit = parseInt(req.query.limit) || 9;
         const sortDirection = req.query.order === 'asc' ? 1 : -1;
+        
+        // Check if postId exists and is valid
+        if (req.query.postId) {
+            console.log('Searching for post with ID:', req.query.postId);
+            // You might want to check if it's a valid ObjectId here
+        }
+        
         const posts = await Post.find({
             ...(req.query.userId && { userId: req.query.userId }),
             ...(req.query.category && { category: req.query.category }),
@@ -48,33 +58,34 @@ export const getposts = async (req, res, next) => {
                     { content: { $regex: req.query.searchTerm, $options: 'i' } }
                 ],
             }),
-    })
+        })
         .sort({ updatedAt: sortDirection })
         .skip(startIndex)
         .limit(limit);
-
+        
+        console.log('Posts found:', posts.length);
+        
         const totalPosts = await Post.countDocuments();
-
+        
         const now = new Date();
-
         const oneMonthAgo = new Date(
             now.getFullYear(),
             now.getMonth() - 1,
             now.getDate()
         );
-
+        
         const lastMonthPosts = await Post.countDocuments({
             createdAt: { $gte: oneMonthAgo },
         });
-
+        
         res.status(200).json({
             posts,
             totalPosts,
             lastMonthPosts,
-        })
-
+        });
     } catch (error) {
-        next(error)
+        console.error('Error in getposts:', error);
+        next(error);
     }
 }
 
