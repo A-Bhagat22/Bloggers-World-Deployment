@@ -1,59 +1,28 @@
-import express from 'express';
-import mongoose from 'mongoose';
+import express from "express";
+import mongoose from "mongoose";
 import dotenv from "dotenv";
-import userRoutes from './routes/user.route.js';
-import authRoutes from './routes/auth.route.js';
-import postRoutes from './routes/post.route.js'
-import commentRoutes from './routes/comment.route.js'
-import cookieParser from 'cookie-parser';
 
+dotenv.config(); // <-- ye zaroor hona chahiye
 
 const app = express();
 
-dotenv.config();
-
-app.use(express.json());
-app.use(cookieParser());
-
-
-app.use("/api/user", userRoutes)
-app.use("/api/auth", authRoutes)
-app.use('/api/post', postRoutes)
-app.use('/api/comment', commentRoutes)
-
-
-app.use((err, req, res, next) =>{
-    const statusCode = err.statusCode || 500;
-    const message = err.message || 'Internal Server Error';
-    res.status(statusCode).json({
-        success: false,
-        statusCode,
-        message,
-    })
+// MongoDB Connection
+mongoose.connect(process.env.MONGO_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
 })
+.then(() => console.log("✅ MongoDB Connected Successfully"))
+.catch((err) => console.error("❌ MongoDB Connection Failed:", err));
 
+// Routes
+app.get("/", (req, res) => {
+    res.send("Backend is running 🚀");
+});
 
-
-
-
-
-
-
-
-
-mongoose.connect(process.env.MONGO)
-.then(() =>{
-    console.log("MongoDb is connected")
-})
-.catch((err) =>{
-    console.log(err) 
-})
-
-app.get('/', (req, res) => {
-    res.send('Server is running....')
-})
-
-app.listen(3000, () =>{
-    console.log("Server is Started");
-    
-})
+// Server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`🔥 Server is Started on port ${PORT}`);
+});
+import cors from "cors";
+app.use(cors());

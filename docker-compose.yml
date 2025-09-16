@@ -1,32 +1,30 @@
+version: "3.9"
+
 services:
   backend:
     build: ./server
     container_name: bloggers-backend
+    restart: always
     ports:
       - "5000:5000"
-    environment:
-      - PORT=5000
-      - MONGO_URI=mongodb+srv://testuser:testuser123@bloggersworldmern.6okfj.mongodb.net/?retryWrites=true&w=majority
-      - JWT_SECRET=rajat123
-    depends_on:
-      - mongo
+    env_file:
+      - ./server/.env
+    networks:
+      - bloggers-network
 
   frontend:
     build: ./client
     container_name: bloggers-frontend
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-
-  mongo:
-    image: mongo:6
-    container_name: mongo
     restart: always
     ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
+      - "5173:5173"
+    env_file:
+      - ./client/.env
+    depends_on:
+      - backend
+    networks:
+      - bloggers-network
 
-volumes:
-  mongo-data:
+networks:
+  bloggers-network:
+    driver: bridge
